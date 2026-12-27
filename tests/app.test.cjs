@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const source = readFileSync(new URL('../app.js', `file://${__filename}`), 'utf8');
 const preview = {
   fullName: 'ALI Member', email: 'member@example.org', eventDate: '2026-10-24',
-  eventSlug: 'topgolf-wellness-2026-10-24', capacity: 25, isOpen: true, isFull: false, existingStatus: null, existingPosition: null,
+  eventSlug: 'topgolf-wellness-2026-10-24', title: 'Topgolf Wellness Event', capacity: 25, isOpen: true, isFull: false, existingStatus: null, existingPosition: null,
 };
 async function page(values = {}, rejectSubmission = false) {
   const elements = new Map();
@@ -22,6 +22,7 @@ async function page(values = {}, rejectSubmission = false) {
     fetch: async (_url, options) => {
       calls.push(options?.method || 'GET');
       if (options?.method === 'POST' && rejectSubmission) throw new Error('Connection failed');
+      if (values.__notFound) return { ok: false, json: async () => ({success: false, error: {message: 'This member or event is not available for RSVP'}}) };
       return { ok: true, json: async () => ({success: true, data: {preview: {...preview, ...values}, result: {signup_status: 'WAITLISTED', submission_position: 26, duplicate: false}}}) };
     },
   });
@@ -95,4 +96,29 @@ test('another full event preserves waitlist response after its RSVP submission',
   assert.equal(p.element('full-notice').hidden, true);
   assert.equal(p.element('outcome-title').textContent, 'You’re on the waitlist');
   assert.deepEqual(p.calls, ['GET', 'POST']);
+});
+
+test('page shows the title of whichever event the link is for', async () => {
+  const p = await page({eventSlug: 'zz-test-event', title: 'ZZ Test Event'});
+  assert.equal(p.element('event-name').textContent, 'ZZ Test Event');
+  assert.equal(p.element('event-title').textContent, 'ZZ Test Event');
+  assert.equal(p.context.document.title, 'ZZ Test Event RSVP · After Life Initiative');
+});
+
+test('page never hard-codes an event name', () => {
+  const html = readFileSync(new URL('../index.html', `file://${__filename}`), 'utf8');
+  assert.doesNotMatch(html.replace(/<div id="full-notice"[\s\S]*?<\/div>/, ''), /Topgolf/);
+});
+
+test('missing capacity does not print "undefined" or "null"', async () => {
+  const p = await page({capacity: null});
+  assert.equal(p.element('availability').textContent, 'First come, first served');
+});
+
+test('unavailable event shows a plain error and no event name', async () => {
+  const p = await page({__notFound: true});
+  assert.equal(p.element('error-title').textContent, 'We couldn’t open this RSVP');
+  assert.match(p.element('error-message').textContent, /not available/);
+  assert.equal(p.element('rsvp').hidden, true);
+  assert.equal(p.element('event-name').textContent, '');
 });

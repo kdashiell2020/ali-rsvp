@@ -11,6 +11,8 @@ const elements = {
   pageTitle: document.querySelector("#page-title"),
   fullNotice: document.querySelector("#full-notice"),
   cancellationNote: document.querySelector("#cancellation-note"),
+  eventName: document.querySelector("#event-name"),
+  eventTitle: document.querySelector("#event-title"),
   member: document.querySelector("#member"),
   schedule: document.querySelector("#schedule"),
   location: document.querySelector("#location"),
@@ -97,11 +99,21 @@ function isTopgolfFull(data) {
 
 function render(data) {
   preview = data;
+  const title = typeof data.title === "string" ? data.title.trim() : "";
+  if (title) {
+    elements.eventName.textContent = title;
+    elements.eventTitle.textContent = title;
+    document.title = `${title} RSVP · After Life Initiative`;
+  } else {
+    elements.eventTitle.textContent = "Event details to be announced";
+  }
   elements.member.textContent = `${data.fullName} · ${data.email}`;
   elements.schedule.textContent = formatSchedule(data);
   elements.availability.textContent = data.isFull
     ? "Event full"
-    : `${data.capacity} member places total · First come, first served`;
+    : Number.isInteger(data.capacity) && data.capacity > 0
+      ? `${data.capacity} member places total · First come, first served`
+      : "First come, first served";
   elements.pageTitle.textContent = "Your RSVP";
   elements.confirmButton.textContent = "Submit RSVP";
   elements.intro.hidden = false;
