@@ -65,7 +65,10 @@ body {
   text-transform: uppercase;
 }
 
+.brand-bar > div { min-width: 0; }
+
 .brand-bar strong {
+  overflow-wrap: anywhere;
   display: block;
   margin-top: 3px;
   font-size: 1.08rem;
@@ -131,6 +134,7 @@ h2 {
 }
 
 .value {
+  overflow-wrap: anywhere;
   color: var(--navy);
   font-weight: 650;
 }
@@ -142,6 +146,7 @@ a {
 }
 
 .location-link {
+  overflow-wrap: anywhere;
   display: inline-block;
 }
 

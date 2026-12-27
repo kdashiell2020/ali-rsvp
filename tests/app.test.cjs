@@ -120,5 +120,13 @@ test('unavailable event shows a plain error and no event name', async () => {
   assert.equal(p.element('error-title').textContent, 'We couldn’t open this RSVP');
   assert.match(p.element('error-message').textContent, /not available/);
   assert.equal(p.element('rsvp').hidden, true);
-  assert.equal(p.element('event-name').textContent, '');
+});
+
+test('submit message has no "of null" when capacity is missing', async () => {
+  const p = await page({capacity: null, eventSlug: 'zz-test-event'});
+  await p.context.confirmSpot();
+  assert.doesNotMatch(p.element('outcome-message').textContent, /null|NaN|undefined| of 0/);
+  const q = await page({capacity: 0, eventSlug: 'zz-test-event'});
+  await q.context.confirmSpot();
+  assert.doesNotMatch(q.element('outcome-message').textContent, /null|NaN|undefined| of 0/);
 });

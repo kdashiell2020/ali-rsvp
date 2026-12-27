@@ -87,9 +87,16 @@ function showOutcome(status, position, duplicate = false) {
   elements.outcomeTitle.textContent = waitlisted
     ? "You’re on the waitlist"
     : "Your spot is confirmed";
-  elements.outcomeMessage.textContent = waitlisted
-    ? `You are waitlist #${Math.max(1, position - preview.capacity)}. We’ll contact you if a spot opens.`
-    : `You’re registered at position ${position} of ${preview.capacity}. We look forward to seeing you.`;
+  const capacity = preview.capacity;
+  const hasCapacity = Number.isInteger(capacity) && capacity > 0;
+  if (waitlisted) {
+    const waitlistNumber = hasCapacity ? Math.max(1, position - capacity) : position;
+    elements.outcomeMessage.textContent = `You are waitlist #${waitlistNumber}. We’ll contact you if a spot opens.`;
+  } else {
+    elements.outcomeMessage.textContent = hasCapacity
+      ? `You’re registered at position ${position} of ${capacity}. We look forward to seeing you.`
+      : `You’re registered at position ${position}. We look forward to seeing you.`;
+  }
   elements.outcome.hidden = false;
 }
 
