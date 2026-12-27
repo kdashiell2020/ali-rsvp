@@ -23,7 +23,7 @@
         >
         <div>
           <p>After Life Initiative</p>
-          <strong>Topgolf Wellness Event</strong>
+          <strong id="event-name">Event RSVP</strong>
         </div>
       </header>
 
@@ -43,7 +43,7 @@
         </div>
 
         <div id="rsvp" hidden>
-          <p class="eyebrow">Member wellness event</p>
+          <p id="event-eyebrow" class="eyebrow">Member event</p>
           <h1 id="page-title">Your RSVP</h1>
           <p id="intro" class="intro">
             Please confirm that the member information below is yours. Nothing is recorded until you press the confirmation button.
@@ -55,6 +55,10 @@
           </div>
 
           <div class="facts" aria-label="Event details">
+            <div class="fact">
+              <span class="label">Event</span>
+              <span id="event-title" class="value"></span>
+            </div>
             <div class="fact">
               <span class="label">Member</span>
               <span id="member" class="value"></span>
@@ -103,6 +107,6 @@
       </section>
     </main>
 
-    <script src="./app.js?v=20261016-full" defer></script>
+    <script src="./app.js?v=20261227-event-title" defer></script>
   </body>
 </html>

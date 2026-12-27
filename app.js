@@ -11,6 +11,8 @@ const elements = {
   pageTitle: document.querySelector("#page-title"),
   fullNotice: document.querySelector("#full-notice"),
   cancellationNote: document.querySelector("#cancellation-note"),
+  eventName: document.querySelector("#event-name"),
+  eventTitle: document.querySelector("#event-title"),
   member: document.querySelector("#member"),
   schedule: document.querySelector("#schedule"),
   location: document.querySelector("#location"),
@@ -85,9 +87,16 @@ function showOutcome(status, position, duplicate = false) {
   elements.outcomeTitle.textContent = waitlisted
     ? "You’re on the waitlist"
     : "Your spot is confirmed";
-  elements.outcomeMessage.textContent = waitlisted
-    ? `You are waitlist #${Math.max(1, position - preview.capacity)}. We’ll contact you if a spot opens.`
-    : `You’re registered at position ${position} of ${preview.capacity}. We look forward to seeing you.`;
+  const capacity = preview.capacity;
+  const hasCapacity = Number.isInteger(capacity) && capacity > 0;
+  if (waitlisted) {
+    const waitlistNumber = hasCapacity ? Math.max(1, position - capacity) : position;
+    elements.outcomeMessage.textContent = `You are waitlist #${waitlistNumber}. We’ll contact you if a spot opens.`;
+  } else {
+    elements.outcomeMessage.textContent = hasCapacity
+      ? `You’re registered at position ${position} of ${capacity}. We look forward to seeing you.`
+      : `You’re registered at position ${position}. We look forward to seeing you.`;
+  }
   elements.outcome.hidden = false;
 }
 
@@ -97,11 +106,21 @@ function isTopgolfFull(data) {
 
 function render(data) {
   preview = data;
+  const title = typeof data.title === "string" ? data.title.trim() : "";
+  if (title) {
+    elements.eventName.textContent = title;
+    elements.eventTitle.textContent = title;
+    document.title = `${title} RSVP · After Life Initiative`;
+  } else {
+    elements.eventTitle.textContent = "Event details to be announced";
+  }
   elements.member.textContent = `${data.fullName} · ${data.email}`;
   elements.schedule.textContent = formatSchedule(data);
   elements.availability.textContent = data.isFull
     ? "Event full"
-    : `${data.capacity} member places total · First come, first served`;
+    : Number.isInteger(data.capacity) && data.capacity > 0
+      ? `${data.capacity} member places total · First come, first served`
+      : "First come, first served";
   elements.pageTitle.textContent = "Your RSVP";
   elements.confirmButton.textContent = "Submit RSVP";
   elements.intro.hidden = false;
