@@ -51,7 +51,8 @@ test('existing confirmation remains visible when full with cancellation help', a
   assert.equal(p.element('action-area').hidden, true);
   assert.equal(p.element('full-notice').hidden, true);
   assert.equal(p.element('cancellation-note').hidden, false);
-  assert.match(p.element('outcome-message').textContent, /position 25 of 25/);
+  assert.equal(p.element('outcome-message').textContent, 'We look forward to seeing you.');
+  assert.doesNotMatch(p.element('outcome-message').textContent, /position|#\d/);
 });
 test('existing waitlisted member sees full notice without a new signup action', async () => {
   const p = await page({isFull: true, existingStatus: 'WAITLISTED', existingPosition: 28});
@@ -95,6 +96,7 @@ test('another full event preserves waitlist response after its RSVP submission',
   await p.context.confirmSpot();
   assert.equal(p.element('full-notice').hidden, true);
   assert.equal(p.element('outcome-title').textContent, 'You’re on the waitlist');
+  assert.equal(p.element('outcome-message').textContent, 'We’ll contact you if a spot opens.');
   assert.deepEqual(p.calls, ['GET', 'POST']);
 });
 
